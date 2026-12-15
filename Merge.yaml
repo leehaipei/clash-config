@@ -1,0 +1,43 @@
+# Profile Enhancement Merge Template for Clash Verge
+
+# 必须用规则模式，否则规则（含 DeepSeek 直连）在全局模式下会被忽略
+mode: rule
+
+profile:
+  store-selected: true
+
+dns:
+  use-system-hosts: false
+
+rules:
+  # ===== Google =====
+  - DOMAIN-KEYWORD,google,Proxy
+  - DOMAIN-KEYWORD,googleapis,Proxy
+  - DOMAIN-KEYWORD,googleusercontent,Proxy
+  - DOMAIN-KEYWORD,generativelanguage,Proxy
+  # ===== DeepSeek =====
+  - DOMAIN-SUFFIX,deepseek.com,DIRECT
+  - DOMAIN-SUFFIX,deepseek.cn,DIRECT
+  - DOMAIN-SUFFIX,deepseek.ai,DIRECT
+  - DOMAIN-KEYWORD,deepseek,DIRECT
+  # ===== 规则 =====
+  - DOMAIN-KEYWORD,weibo,DIRECT
+  - DOMAIN-KEYWORD,sinaimg,DIRECT
+  - DOMAIN-KEYWORD,youtube,Proxy
+  - DOMAIN-KEYWORD,github,Proxy
+  - DOMAIN-KEYWORD,bilibili,DIRECT
+  - DOMAIN-KEYWORD,xiaohongshu,DIRECT
+  - DOMAIN-KEYWORD,xhscdn,DIRECT
+  - DOMAIN-KEYWORD,openai,Proxy
+  - DOMAIN-KEYWORD,chatgpt,Proxy
+  - DOMAIN-KEYWORD,postman,Proxy
+  - DOMAIN-KEYWORD,wikipedia,Proxy
+  - DOMAIN-KEYWORD,heroui,Proxy
+  - DOMAIN-KEYWORD,notion,Proxy
+  - DOMAIN-KEYWORD,tailwindcss,Proxy
+  - DOMAIN-KEYWORD,npmjs,Proxy
+  - DOMAIN-KEYWORD,bing,DIRECT
+  - DOMAIN-KEYWORD,doubao,DIRECT
+  - DOMAIN-KEYWORD,mi,DIRECT
+  # ===== 兜底：其余流量统一走代理 =====
+  - MATCH,Proxy
