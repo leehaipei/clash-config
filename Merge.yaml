@@ -1,43 +1,156 @@
-# Profile Enhancement Merge Template for Clash Verge
+# Clash Verge / Mihomo global merge override
+# Requires a subscription/profile that provides a policy group named "Proxy".
 
-# 必须用规则模式，否则规则（含 DeepSeek 直连）在全局模式下会被忽略
+# 必须使用规则模式，下面的规则才会生效。
 mode: rule
 
 profile:
   store-selected: true
 
 dns:
+  enable: true
+  ipv6: false
   use-system-hosts: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter-mode: blacklist
+  fake-ip-filter:
+    - "*.lan"
+    - "*.local"
+    - "+.localhost"
+    - "+.msftconnecttest.com"
+    - "+.msftncsi.com"
+    - "+.stun.*"
+    - "time.*.com"
+    - "time.*.gov"
+    - "+.ntp.org"
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  proxy-server-nameserver:
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
+  nameserver:
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
+  nameserver-policy:
+    "geosite:cn":
+      - https://doh.pub/dns-query
+      - https://dns.alidns.com/dns-query
+    "geosite:geolocation-!cn":
+      - "https://cloudflare-dns.com/dns-query#Proxy"
+      - "https://dns.google/dns-query#Proxy"
 
 rules:
-  # ===== Google =====
-  - DOMAIN-KEYWORD,google,Proxy
-  - DOMAIN-KEYWORD,googleapis,Proxy
-  - DOMAIN-KEYWORD,googleusercontent,Proxy
-  - DOMAIN-KEYWORD,generativelanguage,Proxy
-  # ===== DeepSeek =====
+  # 本地域名和私有地址直连。
+  - DOMAIN-SUFFIX,lan,DIRECT
+  - DOMAIN-SUFFIX,local,DIRECT
+  - DOMAIN-SUFFIX,localhost,DIRECT
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,169.254.0.0/16,DIRECT,no-resolve
+  - IP-CIDR6,::1/128,DIRECT,no-resolve
+  - IP-CIDR6,fc00::/7,DIRECT,no-resolve
+  - IP-CIDR6,fe80::/10,DIRECT,no-resolve
+
+  # 中国大陆常用服务直连。
   - DOMAIN-SUFFIX,deepseek.com,DIRECT
   - DOMAIN-SUFFIX,deepseek.cn,DIRECT
   - DOMAIN-SUFFIX,deepseek.ai,DIRECT
-  - DOMAIN-KEYWORD,deepseek,DIRECT
-  # ===== 规则 =====
-  - DOMAIN-KEYWORD,weibo,DIRECT
-  - DOMAIN-KEYWORD,sinaimg,DIRECT
-  - DOMAIN-KEYWORD,youtube,Proxy
-  - DOMAIN-KEYWORD,github,Proxy
-  - DOMAIN-KEYWORD,bilibili,DIRECT
-  - DOMAIN-KEYWORD,xiaohongshu,DIRECT
-  - DOMAIN-KEYWORD,xhscdn,DIRECT
-  - DOMAIN-KEYWORD,openai,Proxy
-  - DOMAIN-KEYWORD,chatgpt,Proxy
-  - DOMAIN-KEYWORD,postman,Proxy
-  - DOMAIN-KEYWORD,wikipedia,Proxy
-  - DOMAIN-KEYWORD,heroui,Proxy
-  - DOMAIN-KEYWORD,notion,Proxy
-  - DOMAIN-KEYWORD,tailwindcss,Proxy
-  - DOMAIN-KEYWORD,npmjs,Proxy
-  - DOMAIN-KEYWORD,bing,DIRECT
-  - DOMAIN-KEYWORD,doubao,DIRECT
-  - DOMAIN-KEYWORD,mi,DIRECT
-  # ===== 兜底：其余流量统一走代理 =====
+  - DOMAIN-SUFFIX,weibo.com,DIRECT
+  - DOMAIN-SUFFIX,weibo.cn,DIRECT
+  - DOMAIN-SUFFIX,sina.com.cn,DIRECT
+  - DOMAIN-SUFFIX,sinaimg.cn,DIRECT
+  - DOMAIN-SUFFIX,bilibili.com,DIRECT
+  - DOMAIN-SUFFIX,bilibili.tv,DIRECT
+  - DOMAIN-SUFFIX,bilivideo.com,DIRECT
+  - DOMAIN-SUFFIX,hdslb.com,DIRECT
+  - DOMAIN-SUFFIX,xiaohongshu.com,DIRECT
+  - DOMAIN-SUFFIX,xhscdn.com,DIRECT
+  - DOMAIN-SUFFIX,xhslink.com,DIRECT
+  - DOMAIN-SUFFIX,doubao.com,DIRECT
+  - DOMAIN-SUFFIX,doubao.cn,DIRECT
+  - DOMAIN-SUFFIX,douyin.com,DIRECT
+  - DOMAIN-SUFFIX,bytedance.com,DIRECT
+  - DOMAIN-SUFFIX,mi.com,DIRECT
+  - DOMAIN-SUFFIX,xiaomi.com,DIRECT
+  - DOMAIN-SUFFIX,miui.com,DIRECT
+  - DOMAIN-SUFFIX,miwifi.com,DIRECT
+  - DOMAIN-SUFFIX,bing.com,DIRECT
+
+  # Google and YouTube.
+  - DOMAIN-SUFFIX,google.com,Proxy
+  - DOMAIN-SUFFIX,googleapis.com,Proxy
+  - DOMAIN-SUFFIX,googleusercontent.com,Proxy
+  - DOMAIN-SUFFIX,gstatic.com,Proxy
+  - DOMAIN-SUFFIX,googlevideo.com,Proxy
+  - DOMAIN-SUFFIX,ggpht.com,Proxy
+  - DOMAIN-SUFFIX,youtube.com,Proxy
+  - DOMAIN-SUFFIX,youtube-nocookie.com,Proxy
+  - DOMAIN-SUFFIX,youtu.be,Proxy
+  - DOMAIN-SUFFIX,ytimg.com,Proxy
+
+  # 开发和协作服务。
+  - DOMAIN-SUFFIX,github.com,Proxy
+  - DOMAIN-SUFFIX,githubusercontent.com,Proxy
+  - DOMAIN-SUFFIX,githubassets.com,Proxy
+  - DOMAIN-SUFFIX,github.io,Proxy
+  - DOMAIN-SUFFIX,github.dev,Proxy
+  - DOMAIN-SUFFIX,gitlab.com,Proxy
+  - DOMAIN-SUFFIX,npmjs.com,Proxy
+  - DOMAIN-SUFFIX,npmjs.org,Proxy
+  - DOMAIN-SUFFIX,nodejs.org,Proxy
+  - DOMAIN-SUFFIX,pypi.org,Proxy
+  - DOMAIN-SUFFIX,pythonhosted.org,Proxy
+  - DOMAIN-SUFFIX,docker.com,Proxy
+  - DOMAIN-SUFFIX,docker.io,Proxy
+  - DOMAIN-SUFFIX,postman.com,Proxy
+  - DOMAIN-SUFFIX,heroui.com,Proxy
+  - DOMAIN-SUFFIX,tailwindcss.com,Proxy
+  - DOMAIN-SUFFIX,vercel.app,Proxy
+  - DOMAIN-SUFFIX,netlify.app,Proxy
+  - DOMAIN-SUFFIX,huggingface.co,Proxy
+  - DOMAIN-SUFFIX,hf.co,Proxy
+
+  # AI、知识库和效率工具。
+  - DOMAIN-SUFFIX,openai.com,Proxy
+  - DOMAIN-SUFFIX,chatgpt.com,Proxy
+  - DOMAIN-SUFFIX,oaistatic.com,Proxy
+  - DOMAIN-SUFFIX,oaiusercontent.com,Proxy
+  - DOMAIN-SUFFIX,anthropic.com,Proxy
+  - DOMAIN-SUFFIX,claude.ai,Proxy
+  - DOMAIN-SUFFIX,anthropicusercontent.com,Proxy
+  - DOMAIN-SUFFIX,notion.so,Proxy
+  - DOMAIN-SUFFIX,notion.site,Proxy
+  - DOMAIN-SUFFIX,wikipedia.org,Proxy
+  - DOMAIN-SUFFIX,wikimedia.org,Proxy
+
+  # 社交、通讯和流媒体服务。
+  - DOMAIN-SUFFIX,x.com,Proxy
+  - DOMAIN-SUFFIX,twitter.com,Proxy
+  - DOMAIN-SUFFIX,twimg.com,Proxy
+  - DOMAIN-SUFFIX,reddit.com,Proxy
+  - DOMAIN-SUFFIX,redd.it,Proxy
+  - DOMAIN-SUFFIX,instagram.com,Proxy
+  - DOMAIN-SUFFIX,cdninstagram.com,Proxy
+  - DOMAIN-SUFFIX,facebook.com,Proxy
+  - DOMAIN-SUFFIX,fbcdn.net,Proxy
+  - DOMAIN-SUFFIX,threads.net,Proxy
+  - DOMAIN-SUFFIX,telegram.org,Proxy
+  - DOMAIN-SUFFIX,t.me,Proxy
+  - DOMAIN-SUFFIX,discord.com,Proxy
+  - DOMAIN-SUFFIX,discord.gg,Proxy
+  - DOMAIN-SUFFIX,discordapp.com,Proxy
+  - DOMAIN-SUFFIX,whatsapp.com,Proxy
+  - DOMAIN-SUFFIX,whatsapp.net,Proxy
+  - DOMAIN-SUFFIX,netflix.com,Proxy
+  - DOMAIN-SUFFIX,nflxvideo.net,Proxy
+  - DOMAIN-SUFFIX,spotify.com,Proxy
+  - DOMAIN-SUFFIX,scdn.co,Proxy
+
+  # 其他中国大陆流量直连，其余流量走代理。
+  - GEOSITE,CN,DIRECT
+  - GEOIP,CN,DIRECT,no-resolve
   - MATCH,Proxy
